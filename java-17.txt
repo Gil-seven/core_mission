@@ -1,0 +1,6 @@
+java-17
+인텔리
+vscode
+mysql
+git
+dbeaver

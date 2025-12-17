@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="team01.yaksutor.admin.mapper.AdMemberMapper">
+
+    <!-- AS 매번 하기 귀찮으니까 아래 resultMap을 사용함   -->
+    <resultMap id="memberResultMap" type="team01.yaksutor.dto.Member">
+        <!-- PK칼럼과 일반칼럼을 주의해야한다. -->
+        <id column="m_id" property="memberId" />
+        <result column="level" property="memberLevelNum"/>
+        <result column="level_name" property="memberLevelName"/>
+        <result column="pw" property="memberPw"/>
+        <result column="name" property="memberName"/>
+        <result column="gender" property="memberGender"/>
+        <result column="email" property="memberEmail"/>
+        <result column="birth" property="memberBirth"/>
+        <result column="phone" property="memberPhone"/>
+        <result column="sido" property="memberAddrSido"/>
+        <result column="sigungu" property="memberAddrSigungu"/>
+        <result column="dong" property="memberAddrDong"/>
+        <result column="pst_code" property="memberPostCode"/>
+        <result column="addr" property="memberAddr"/>
+    </resultMap>
+
+    <resultMap id="pharmacyResultMap" type="team01.yaksutor.dto.Pharmacy">
+        <id column="phar_code" property="pharCode" />
+        <result column="phar_Id" property="pharId"/>
+        <result column="p_name" property="pName"/>
+        <result column="busin_num" property="businNum"/>
+        <result column="p_addr_do" property="pAddrDo"/>
+        <result column="p_addr_si" property="pAddrSi"/>
+        <result column="p_addr_dong" property="pAddrDong"/>
+        <result column="p_addr" property="pAddr"/>
+        <result column="p_post_code" property="pPostCode"/>
+        <result column="open_date" property="openDate"/>
+        <result column="p_state" property="pState"/>
+    </resultMap>
+
+    <resultMap id="LicenseResultMap" type="team01.yaksutor.dto.License">
+        <id column="lice_code" property="liceCode" />
+        <result column="pharmacist_id" property="pharmacistId"/>
+        <result column="license_num" property="licenseNum"/>
+        <result column="license_get_date" property="licenseGetDate"/>
+    </resultMap>
+
+    <resultMap id="memberLevelResultMap" type="team01.yaksutor.dto.Level">
+        <id column="level_num" property="levelNum"/>
+        <result column="level_name" property="levelName"/>
+        <result column="level_date" property="levelDate"/>
+    </resultMap>
+
+    <resultMap id="managePharmacyResultMap" type="team01.yaksutor.dto.ManagePharmacy">
+        <id column="mana_phar_code" property="manaPharCode"/>
+        <result column="phar_code" property="pharCode"/>
+        <result column="phar_id" property="pharId"/>
+        <result column="reg_m_id" property="regMID"/>
+        <result column="state" property="state"/>
+        <result column="reg_date" property="regDate"/>
+    </resultMap>
+
+    <resultMap id="supplierResultMap" type="team01.yaksutor.dto.Supplier">
+        <id column="supp_code" property="suppCode"/>
+        <result column="supp_id" property="suppId"/>
+        <result column="admin_id" property="adminId"/>
+        <result column="sup_num" property="supNum"/>
+        <result column="sup_intro" property="supIntro"/>
+        <result column="sup_addr" property="supAddr"/>
+        <result column="sup_name" property="supName"/>
+        <result column="sup_tell" property="supTell"/>
+        <result column="app_state" property="appState"/>
+        <result column="reg_date" property="regDate"/>
+        <result column="app_date" property="appDate"/>
+    </resultMap>
+
+    <sql id="memberSearch">
+        SELECT
+        m.m_id,
+        m.`level`,
+        l.level_name,
+        m.pw,
+        m.`name`,
+        m.gender,
+        m.email,
+        m.birth,
+        m.phone,
+        m.sido,
+        m.sigungu,
+        m.dong,
+        m.pst_code,
+        m.addr
+        FROM `member` AS m
+        INNER JOIN `level` AS l
+        ON
+        m.`level` = l.level_num
+    </sql>
+
+    <select id="getPharmacyById" parameterType="String" resultMap="pharmacyResultMap">
+        /* 회원아이디로 약국 조회*/
+        SELECT
+        p.phar_code,
+        p.phar_id,
+        p.p_name,
+        p.busin_num,
+        p.p_addr_do,
+        p.p_addr_si,
+        p.p_addr_dong,
+        p.p_post_code,
+        p.p_addr,
+        p.open_date,
+        p.p_state
+        FROM
+        pharmacy AS p
+        INNER join
+        manage_pharmacy AS mp
+        on
+        p.phar_code = mp.phar_code
+        WHERE
+        p.phar_id = 'id013'
+        OR
+        mp.phar_id = 'id013'
+        GROUP BY p.phar_code;
+    </select>
+
+    <update id="modifySupplier" parameterType="Supplier">
+        /* 납품업체 수정 */
+        UPDATE supplier
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="supNum != null and supNum != ''">
+                sup_num=#{supNum},
+            </if>
+            <if test="supIntro != null and supIntro != ''">
+                sup_intro=#{supIntro},
+            </if>
+            <if test="supAddr != null and supAddr != ''">
+                sup_addr=#{supAddr},
+            </if>
+            <if test="supName != null and supName != ''">
+                sup_name=#{supName},
+            </if>
+            <if test="supTell != null and supTell != ''">
+                sup_tell=#{supTell},
+            </if>
+            <if test="appState != null and appState != ''">
+                app_state=#{appState},
+            </if>
+        </trim>
+        WHERE
+        supp_code=#{suppCode}
+    </update>
+
+    <update id="deleteSupplier" parameterType="Supplier">
+        /*납품업체 삭제*/
+        UPDATE supplier
+        SET
+        app_state='폐업'
+        WHERE
+        supp_code=#{suppCode}
+    </update>
+
+    <update id="deletePharmacy" parameterType="Pharmacy">
+        /* 약국 삭제 */
+        UPDATE pharmacy
+        SET
+        p_state='폐업'
+        WHERE
+        phar_code=#{pharCode}
+    </update>
+
+    <update id="modifyPharmacy" parameterType="Pharmacy">
+        /* 약국 수정 */
+        UPDATE pharmacy
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pName != null and pName != ''">
+                p_name=#{pName},
+            </if>
+            <if test="businNum != null and businNum != ''">
+                busin_num=#{businNum},
+            </if>
+            <if test="pAddrDo != null and pAddrDo != ''">
+                p_addr_do=#{pAddrDo},
+            </if>
+            <if test="pAddrSi != null and pAddrSi != ''">
+                p_addr_si=#{pAddrSi},
+            </if>
+            <if test="pAddrDong != null and pAddrDong != ''">
+                p_addr_dong=#{pAddrDong},
+            </if>
+            <if test="pAddr != null and pAddr != ''">
+                p_addr=#{pAddr},
+            </if>
+            <if test="pPostCode != null and pPostCode != ''">
+                p_post_code=#{pPostCode},
+            </if>
+            <if test="openDate != null and openDate != ''">
+                open_date=#{openDate}
+            </if>
+        </trim>
+        WHERE
+        phar_code=#{pharCode};
+    </update>
+
+    <update id="modifyMember" parameterType="Member">
+        /* 회원수정 */
+        UPDATE member
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="memberName != null and memberName != ''">
+                name=#{memberName},
+            </if>
+            <if test="memberGender != null and memberGender != ''">
+                gender=#{memberGender},
+            </if>
+            <if test="memberEmail != null and memberEmail != ''">
+                email=#{memberEmail},
+            </if>
+            <if test="memberPhone != null and memberPhone != ''">
+                phone=#{memberPhone}
+            </if>
+        </trim>
+        WHERE
+        m_id=#{memberId};
+    </update>
+
+    <select id="getSupplierInfo" resultMap="supplierResultMap">
+        SELECT
+        supp_code,
+        supp_id,
+        admin_id,
+        sup_num,
+        sup_intro,
+        sup_addr,
+        sup_name,
+        sup_tell,
+        app_state,
+        reg_date,
+        app_date
+        FROM
+        supplier
+    </select>
+
+    <update id="deleteMemberById" parameterType="Member">
+        UPDATE member AS m
+        SET
+        m.`level`=5
+        WHERE
+        m.m_id = #{memberId}
+    </update>
+
+    <select id="getPharmacyList" resultMap="pharmacyResultMap">
+        SELECT
+            phar_code,
+            phar_id,
+            p_name,
+            busin_num,
+            p_addr_do,
+            p_addr_si,
+            p_addr_dong,
+            p_post_code,
+            p_addr,
+            open_date,
+            p_state
+        FROM
+            pharmacy
+    </select>
+
+    <delete id="deleteManagePharmacyById" parameterType="String">
+        DELETE
+        FROM
+        manage_pharmacy AS mp
+        WHERE
+        mp.phar_id = #{staffId}
+    </delete>
+    <update id="updateMemberLevelNumById" parameterType="String">
+        UPDATE member AS m
+        SET
+        m.`level`=3
+        WHERE
+        m.m_id = #{staffId}
+    </update>
+
+    <insert id="supplierInsert" parameterType="Supplier">
+        <selectKey keyProperty="suppCode" resultType="String" order="BEFORE">
+            /*  supp_code 자동증가 코드  */
+            SELECT
+            CASE
+            WHEN COUNT(supp_code) = 0 THEN 'supp_code_1'
+            ELSE CONCAT(
+            'supp_code_',
+            MAX(CAST(SUBSTRING_INDEX(supp_code, '_', -1) AS UNSIGNED)) + 1
+            )
+            END AS suppCode
+            FROM
+            supplier;
+        </selectKey>
+
+
+        INSERT INTO supplier
+        (supp_code, supp_id, admin_id, sup_num, sup_intro, sup_addr, sup_name, sup_tell, app_state, reg_date, app_date)
+        VALUES (#{suppCode}, #{suppId}, #{adminId}, #{supNum}, #{supIntro}, #{supAddr}, #{supName}, #{supTell}, #{appState}, CURDATE(), CURDATE())
+    </insert>
+    
+    <insert id="memberInsert" parameterType="Member">
+        INSERT INTO member
+        (m_id, `level`, pw, name, gender, email, birth, phone, sido, sigungu, dong, pst_code, addr, draw_stat, level_reg_date)
+        VALUES
+        (#{memberId}, #{memberLevelNum}, #{memberPw}, #{memberName}, #{memberGender}, #{memberEmail}, #{memberBirth}, #{memberPhone}, #{memberAddrSido},
+        #{memberAddrSigungu}, '', #{memberPostCode}, #{memberAddr}, CURDATE(), CURDATE())
+    </insert>
+
+    <insert id="licenseInsert" parameterType="License">
+        <selectKey keyProperty="liceCode" resultType="String" order="BEFORE">
+            /* lice_code 코드 자동증가 */
+            SELECT
+            CASE
+            WHEN COUNT(lice_code) = 0 THEN 'lice_code_1'
+            ELSE CONCAT(
+            'lice_code_',
+            MAX(CAST(SUBSTRING_INDEX(lice_code, '_', -1) AS UNSIGNED)) + 1
+            )
+            END AS liceCode
+            FROM
+            license;
+        </selectKey>
+        /* 약사면허등록 */
+        INSERT INTO license
+        (lice_code, pharmacist_id, license_num, license_get_date)
+        VALUES (#{liceCode}, #{pharmacistId}, #{licenseNum}, #{licenseGetDate})
+    </insert>
+
+    <insert id="pharmacyInsert" parameterType="Pharmacy">
+        <selectKey keyProperty="pharCode" resultType="String" order="BEFORE">
+            /*  phar_code 자동증가 코드  */
+            SELECT
+            CASE
+            WHEN COUNT(phar_code) = 0 THEN 'phar_code_1'
+            ELSE CONCAT(
+            'phar_code_',
+            MAX(CAST(SUBSTRING_INDEX(phar_code, '_', -1) AS UNSIGNED)) + 1
+            )
+            END AS pharCode
+            FROM
+            pharmacy;
+        </selectKey>
+        INSERT INTO pharmacy
+        (phar_code, phar_id, p_name, busin_num, p_addr_do, p_addr_si, p_addr_dong, p_post_code, p_addr, open_date)
+        VALUES (#{pharCode}, #{pharId}, #{pName}, #{businNum}, #{pAddrDo}, #{pAddrSi}, #{pAddrDong}, #{pPostCode}, #{pAddr}, #{openDate})
+    </insert>
+
+    <insert id="managePharmacyInsert" parameterType="ManagePharmacy">
+        <selectKey keyProperty="manaPharCode" resultType="String" order="BEFORE">
+            /*  mana_phar_code 자동증가 코드  */
+            SELECT
+            CASE
+            WHEN COUNT(mana_phar_code) = 0 THEN 'mana_phar_code_1'
+            ELSE CONCAT(
+            'mana_phar_code_',
+            MAX(CAST(SUBSTRING_INDEX(mana_phar_code, '_', -1) AS UNSIGNED)) + 1
+            )
+            END AS manaPharCode
+            FROM
+            manage_pharmacy;
+        </selectKey>
+        INSERT INTO manage_pharmacy
+        (mana_phar_code, phar_code, phar_id, reg_m_id, state, reg_date)
+        VALUES (#{manaPharCode}, #{pharCode}, #{pharId}, 'admin', '재직중', CURDATE())
+    </insert>
+
+    <select id="getPharCode" resultType="String">
+        /* pharId와 pName으로 Phar_code 조회 */
+        SELECT phar_code
+        FROM pharmacy
+        WHERE phar_id = #{pharId}
+    </select>
+
+    <select id="getMemberInfoById" parameterType="String" resultMap="memberResultMap">
+        <include refid="memberSearch">
+        </include>
+        WHERE
+        m.m_id = #{memberId}
+    </select>
+
+    <select id="idCheck" parameterType="String" resultType="boolean">
+        SELECT
+        COUNT(m_id)
+        FROM
+        member
+        WHERE
+        m_id=#{memberId};
+
+    </select>
+
+
+</mapper>

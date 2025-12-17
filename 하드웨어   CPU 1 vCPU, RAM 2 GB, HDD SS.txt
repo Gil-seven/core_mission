@@ -1,0 +1,22 @@
+하드웨어:   CPU: 1 vCPU, RAM: 2 GB, HDD: SSD 50 GB, NETWORK: 2.5 Gbps
+운영체제:   Ubuntu 22.04 LTS(64bit)
+IP:   115.68.177.123
+ID:   root
+Password:   core0220!!
+
+-- apt 업글 완료 java17까지 설치 완료
+-- mysql 설치 필요 (로컬용) - 로컬로 쓸거라면 ㅇㅇ
+  -> 오라클 클라우드를 사용할거라면 굳이 ㄴㄴ 
+
+oracle db ip 152.69.197.150
+
+my ip address 162.120.184.59
+
+Qjawls@62020
+
+ip table
+모든 포트 닫힘
+열어야함
+
+
+ㅑㅑ줖
